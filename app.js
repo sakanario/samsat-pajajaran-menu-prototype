@@ -250,8 +250,11 @@
     }).join("") + "</nav>";
   }
 
-  function backBtn() {
-    return '<a class="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Beranda</a>';
+  /* Tombol kembali: lingkaran kaca "‹" sebaris dengan judul halaman, jadi judul dan jalan pulang terbaca
+     sebagai satu kesatuan (tidak ada baris tombol yang melayang sendiri). Tampil 40px, area sentuh 44px. */
+  function backBtn(extra) {
+    return '<a class="back-circ' + (extra ? " " + extra : "") + '" href="index.html" aria-label="Kembali ke Beranda" title="Beranda">' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>';
   }
 
   function faqIcon() {
@@ -264,8 +267,7 @@
 
   function faqPage() {
     var f = D.faq;
-    return backBtn() +
-      '<section class="faq-head"><div class="faq-title"><span class="rays" aria-hidden="true"><i></i><i></i><i></i></span>' +
+    return '<section class="faq-head"><div class="faq-title">' + backBtn() +
       '<h1 class="h-italic">' + esc(f.heading) + "</h1>" + faqIcon() + "</div>" +
       '<p class="pill pill-sm">' + esc(f.sub) + "</p>" + diamonds(f.place, "faq-place") + "</section>" +
       '<section class="faq-list" aria-label="Daftar tanya jawab">' + f.items.map(function (it) {
@@ -340,8 +342,7 @@
       }).join("") + "</ul>" +
       '<div class="rq-basis"><b>Dasar hukum</b><ul>' + C.basis.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
 
-    return backBtn() +
-      '<section class="rq-headline"><h1 class="h-italic">' + esc(P.heading) + '</h1><p class="pill pill-sm">' + esc(P.sub) + "</p>" +
+    return '<section class="rq-headline"><div class="title-row">' + backBtn() + '<h1 class="h-italic">' + esc(P.heading) + '</h1></div><p class="pill pill-sm">' + esc(P.sub) + "</p>" +
       '<p class="rq-intro">' + esc(P.intro) + "</p></section>" +
       '<div class="seg-wrap">' + seg + "</div>" +
       '<section class="rq-list" aria-label="Daftar persyaratan layanan">' + cards +
@@ -495,7 +496,7 @@
   function placeholderPage(id) {
     var m = D.menu.filter(function (x) { return x.id === id; })[0];
     if (!m) return backBtn();
-    return backBtn() + '<section class="soon">' +
+    return '<section class="soon">' + backBtn("back-corner") +
       '<span class="soon-ico">' + icon(id) + "</span>" +
       '<h1 class="h-italic">' + esc(m.label.toUpperCase()) + "</h1>" +
       '<p class="pill pill-sm">Segera Hadir</p>' +
