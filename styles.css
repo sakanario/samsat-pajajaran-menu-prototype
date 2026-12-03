@@ -288,18 +288,18 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-ra
 .rq-title { font-weight: 800; font-size: 16.5px; line-height: 1.2; letter-spacing: -.25px; color: var(--navy); }
 .rq-meta { font-size: 13px; font-weight: 600; color: #557099; }
 .rq-chev { flex: none; width: 22px; height: 22px; color: #6b8ab8; transition: transform .42s var(--ease-spring); }
-.rq.open .rq-chev { transform: rotate(180deg); }
+.rq.expanded .rq-chev { transform: rotate(180deg); }
 
-/* Tinggi dianimasikan lewat grid 0fr -> 1fr; isi muncul bersamaan dengan sedikit geser dari atas (arah kartu terbuka). */
-.rq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .42s var(--ease-spring); }
-.rq.open .rq-body { grid-template-rows: 1fr; }
-.rq-clip { min-height: 0; overflow: hidden; }
+/* Tinggi TIDAK dianimasikan (mahal di HP). .open = tata letak terbuka; .expanded = keadaan visual.
+   Gerakan buka/tutup dikerjakan app.js dengan transform pada kartu di bawahnya (FLIP). */
+.rq { position: relative; }
+.rq-body { display: none; }
+.rq.open .rq-body { display: block; }
 .rq-inner {
   padding: 0 14px 16px; opacity: 0; transform: translateY(-6px);
   transition: opacity .25s ease, transform .42s var(--ease-spring);
 }
-.rq.open .rq-inner { opacity: 1; transform: none; }
-.rq.no-anim .rq-body, .rq.no-anim .rq-inner, .rq.no-anim .rq-chev { transition: none; }
+.rq.expanded .rq-inner { opacity: 1; transform: none; }
 
 .rq-desc { margin: 0 0 4px; padding-top: 12px; border-top: 1.5px solid #e1edfa; font-size: 14.5px; color: #3a5684; }
 .rq-all { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--blue); }

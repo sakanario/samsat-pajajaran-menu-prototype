@@ -351,42 +351,84 @@
   function initPersyaratan() {
     var P = D.persyaratan, KEY = "sadaya.owner";
 
-    function setOpen(card, open, instant) {
-      var btn = card.querySelector(".rq-head"), body = card.querySelector(".rq-body");
-      if (instant) card.classList.add("no-anim");
-      card.classList.toggle("open", open);
-      btn.setAttribute("aria-expanded", String(open));
+    /* Buka/tutup kartu tanpa menganimasikan tinggi (yang memicu layout + paint tiap frame dan patah-patah di HP).
+       Teknik FLIP: tata letak berubah sekali, lalu kartu-kartu di bawahnya digeser dengan transform (dikerjakan GPU)
+       dari posisi lama ke posisi baru. Kartu di bawah menutupi isi yang sedang terbuka, lalu meluncur turun membukanya.
+       Saat menutup, kartu di bawah meluncur naik menutupi isi, baru kemudian tata letak dilipat.
+       Bisa dibalik di tengah gerakan: animasi baru dimulai dari posisi yang sedang tampil. */
+    var EASE = "cubic-bezier(.22, 1, .36, 1)", DUR = 420, run = null;
+
+    function curY(el) {
+      var t = getComputedStyle(el).transform;
+      return t && t !== "none" ? new DOMMatrixReadOnly(t).m42 : 0;
+    }
+    function movers(card) {
+      var list = [], el = card.nextElementSibling;
+      for (; el; el = el.nextElementSibling) list.push(el);
+      return list; // kartu terakhir: tanpa gerakan geser, isi cukup memudar
+    }
+    function finishRun() {
+      if (!run) return;
+      var r = run; run = null;
+      r.anims.forEach(function (a) { a.cancel(); });
+      if (r.commit) r.commit();
+    }
+    function setExpanded(card, open) {
+      card.classList.toggle("expanded", open);
+      card.querySelector(".rq-head").setAttribute("aria-expanded", String(open));
+      var body = card.querySelector(".rq-body");
       if (open) body.removeAttribute("inert"); else body.setAttribute("inert", "");
-      if (instant) { void card.offsetHeight; card.classList.remove("no-anim"); }
     }
 
-    // Buka/tutup kartu. Transisi CSS memulai dari nilai saat ini, jadi bisa dibalik di tengah gerakan.
+    function toggle(card, open, instant) {
+      if (run && run.card !== card) finishRun();
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var els = movers(card), offs = els.map(function () { return 0; });
+      if (run) { // kartu yang sama sedang bergerak: ambil posisi tampil, lalu hentikan
+        offs = els.map(curY);
+        run.anims.forEach(function (a) { a.cancel(); });
+        run = null;
+      }
+      setExpanded(card, open);
+
+      if (instant || reduce) { card.classList.toggle("open", open); return; }
+
+      var from, to;
+      if (open) {
+        if (!card.classList.contains("open")) {
+          var before = els.map(function (el) { return el.getBoundingClientRect().top; });
+          card.classList.add("open");
+          from = els.map(function (el, i) { return before[i] - el.getBoundingClientRect().top + offs[i]; });
+        } else from = offs;
+        to = 0;
+      } else {
+        from = offs;
+        to = -card.querySelector(".rq-body").offsetHeight;
+      }
+
+      var anims = els.map(function (el, i) {
+        return el.animate(
+          [{ transform: "translateY(" + from[i] + "px)" }, { transform: "translateY(" + to + "px)" }],
+          { duration: DUR, easing: EASE, fill: "forwards" });
+      });
+      var r = run = { card: card, anims: anims, commit: open ? null : function () { card.classList.remove("open"); } };
+      anims[0] && (anims[0].onfinish = function () { if (run === r) finishRun(); });
+      if (!anims.length) finishRun();
+    }
+
     app.addEventListener("click", function (e) {
       var head = e.target.closest(".rq-head");
-      if (head) { var c = head.closest(".rq"); setOpen(c, !c.classList.contains("open")); return; }
+      if (head) { var c = head.closest(".rq"); toggle(c, !c.classList.contains("expanded")); return; }
       var link = e.target.closest("[data-open]");
       if (link) {
         e.preventDefault();
         var target = document.getElementById(link.getAttribute("data-open"));
         if (!target) return;
-        var wasOpen = target.classList.contains("open");
-        setOpen(target, true);
+        if (!target.classList.contains("expanded")) toggle(target, true);
         history.replaceState(null, "", "#" + target.id);
         target.querySelector(".rq-head").focus({ preventScroll: true });
-        // Gulir setelah kartu selesai membuka: selama mengembang, halaman belum cukup tinggi untuk mencapai kartu.
-        var done = false, go = function () {
-          if (done) return; done = true;
-          target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-        };
-        if (wasOpen) go();
-        else {
-          var tb = target.querySelector(".rq-body");
-          tb.addEventListener("transitionend", function onEnd(ev) {
-            if (ev.target !== tb) return; // abaikan transisi anak yang menggelembung
-            tb.removeEventListener("transitionend", onEnd); go();
-          });
-          setTimeout(go, 600);
-        }
+        // Tata letak sudah final sejak awal animasi, jadi bisa langsung digulir.
+        target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       }
     });
 
@@ -395,7 +437,7 @@
     var current = (seg.querySelector('[aria-checked="true"]') || btns[0]).getAttribute("data-owner");
     function setOwner(owner, focus) {
       if (owner === current) { if (focus) seg.querySelector('[data-owner="' + owner + '"]').focus(); return; }
-      current = owner;
+      current = owner; finishRun(); // tinggi kartu akan berubah: selesaikan animasi yang berjalan
       var i = 0;
       Array.prototype.forEach.call(btns, function (b, k) {
         var on = b.getAttribute("data-owner") === owner;
@@ -430,7 +472,7 @@
     // Tautan langsung, mis. persyaratan.html#bbn-2
     var h = location.hash.slice(1), first = h && document.getElementById(h);
     if (first && first.classList.contains("rq")) {
-      setOpen(first, true, true);
+      toggle(first, true, true);
       first.scrollIntoView({ block: "start" });
     }
   }
