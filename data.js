@@ -38,11 +38,11 @@ window.SADAYA = {
       href: "https://bapenda.jabarprov.go.id/samsat/pajajaran/layanan",
       desc: "Daftar layanan yang tersedia di Samsat Pajajaran." },
     // Diarahkan ke lokasi Samsat Bale Asri Pusdai di Google Maps.
-    { id: "bale-asri", label: "Samsat Bale Asri Pusdai", href: "https://maps.app.goo.gl/d89FA4jQcv2YAGRi6", new: true },
+    { id: "bale-asri", label: "Samsat Bale Asri Pusdai", href: "https://maps.app.goo.gl/d89FA4jQcv2YAGRi6" },
     { id: "jadwal", label: "Jadwal Samsat Keliling", href: "jadwal-samsat-keliling.html",
       desc: "Jadwal dan lokasi layanan Samsat Keliling." },
     // Membuka halaman Tanya Jawab (samsat-bale-asri-pusdai.html).
-    { id: "berita", label: "Berita & Informasi", href: "samsat-bale-asri-pusdai.html", new: true,
+    { id: "berita", label: "Berita & Informasi", href: "samsat-bale-asri-pusdai.html",
       desc: "Berita dan pengumuman terbaru dari Samsat Pajajaran." },
     { id: "pengaduan", label: "Pengaduan & Apresiasi",
       // Diarahkan ke Curhat Samsat Jabar (Pandawa) untuk wilayah Samsat Pajajaran.
