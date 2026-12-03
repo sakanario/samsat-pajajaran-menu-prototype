@@ -172,6 +172,8 @@
   }
 
   function plaque() {
+    var label = "Logo: " + D.brand.logos.map(function (l) { return l.label; }).join(", ");
+    if (D.brand.plaque) return '<img class="plaque-img" src="' + esc(D.brand.plaque) + '" alt="' + esc(label) + '">';
     var sep = '<span class="logo-sep" aria-hidden="true"><i></i></span>';
     return '<div class="plaque" role="img" aria-label="Logo: ' + esc(D.brand.logos.map(function (l) { return l.label; }).join(", ")) + '">' +
       scroll("pl-l") + '<div class="pl-body">' + D.brand.logos.map(logoItem).join(sep) + "</div>" + scroll("pl-r") + "</div>";

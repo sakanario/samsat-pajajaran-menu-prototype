@@ -49,6 +49,7 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-ra
 .hero-top { position: relative; z-index: 3; padding: 12px 0 0 6px; }
 
 /* Plakat logo */
+.plaque-img { display: block; width: calc(100% - 44px); max-width: 330px; height: auto; filter: drop-shadow(0 4px 6px rgba(90, 60, 0, .28)); }
 .plaque { display: inline-flex; align-items: center; max-width: calc(100% - 40px); filter: drop-shadow(0 4px 6px rgba(90, 60, 0, .28)); }
 .pl-orn { width: 15px; height: 38px; flex: none; }
 .pl-l { margin-right: -3px; }

@@ -8,13 +8,15 @@ window.SADAYA = {
     title: "SAMSAT PAJAJARAN",
     subtitle: "Bale Asri Pusdai",
     // Foto gedung: isi dengan path foto, mis. "img/building.jpg". Kosong = ilustrasi placeholder.
-    photo: "",
+    photo: "img/building.jpg",
+    // Plakat logo utuh (gambar). Kosong = plakat dirakit dari `logos` di bawah.
+    plaque: "img/logo-plaque.png",
     // Logo: isi `img` dengan path file logo bila sudah ada; kosong = placeholder.
     // `ph` = gaya placeholder: "flower" (emblem + teks), "shield" (lambang), "word" (teks).
     logos: [
       { label: "SAMSAT PAJAJARAN", img: "", ph: "flower" },
-      { label: "Lambang Instansi", img: "", ph: "shield" },
-      { label: "bank bjb", img: "", ph: "word" }
+      { label: "Sekretariat Pembina Samsat", img: "img/logo-tps.svg", ph: "shield" },
+      { label: "bank bjb", img: "img/logo-bjb.png", ph: "word" }
     ]
   },
 
