@@ -33,7 +33,9 @@ window.SADAYA = {
   menu: [
     { id: "persyaratan", label: "Persyaratan", href: "persyaratan.html",
       desc: "Persyaratan untuk setiap layanan Samsat." },
-    { id: "layanan", label: "Layanan Samsat Pajajaran", href: "layanan.html",
+    { id: "layanan", label: "Layanan Samsat Pajajaran",
+      // Diarahkan ke halaman layanan resmi Bapenda Jabar (layanan.html tidak lagi dipakai dari beranda).
+      href: "https://bapenda.jabarprov.go.id/samsat/pajajaran/layanan",
       desc: "Daftar layanan yang tersedia di Samsat Pajajaran." },
     { id: "bale-asri", label: "Samsat Bale Asri Pusdai", href: "samsat-bale-asri-pusdai.html", new: true },
     { id: "jadwal", label: "Jadwal Samsat Keliling", href: "jadwal-samsat-keliling.html",
