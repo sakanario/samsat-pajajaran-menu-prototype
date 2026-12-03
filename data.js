@@ -25,8 +25,8 @@ window.SADAYA = {
     callCenter: "tel:150410",
     whatsapp: "https://wa.me/6281122301818",
     whatsappDisplay: "0811-2230-1818",
-    // TBD: isi URL website resmi. Kosong = tampil "TBD".
-    website: ""
+    // URL website resmi. Kosong = tampil "TBD".
+    website: "https://bapenda.jabarprov.go.id/samsat/pajajaran"
   },
 
   /* Menu beranda (urutan = urutan grid 3 kolom). `new: true` = menu baru. */
@@ -37,8 +37,8 @@ window.SADAYA = {
       // Diarahkan ke halaman layanan resmi Bapenda Jabar (layanan.html tidak lagi dipakai dari beranda).
       href: "https://bapenda.jabarprov.go.id/samsat/pajajaran/layanan",
       desc: "Daftar layanan yang tersedia di Samsat Pajajaran." },
-    // Diarahkan ke halaman Samsat Pajajaran di situs Bapenda Jabar.
-    { id: "bale-asri", label: "Samsat Bale Asri Pusdai", href: "https://bapenda.jabarprov.go.id/samsat/pajajaran", new: true },
+    // Diarahkan ke lokasi Samsat Bale Asri Pusdai di Google Maps.
+    { id: "bale-asri", label: "Samsat Bale Asri Pusdai", href: "https://maps.app.goo.gl/d89FA4jQcv2YAGRi6", new: true },
     { id: "jadwal", label: "Jadwal Samsat Keliling", href: "jadwal-samsat-keliling.html",
       desc: "Jadwal dan lokasi layanan Samsat Keliling." },
     // Membuka halaman Tanya Jawab (samsat-bale-asri-pusdai.html).
