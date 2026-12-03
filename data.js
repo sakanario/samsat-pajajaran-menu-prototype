@@ -65,5 +65,111 @@ window.SADAYA = {
       { q: "Apakah Samsat Digital Terminal Leuwipanjang melayani pembayaran pajak kendaraan 5 tahunan?",
         a: "Ya. Kendaraan yang terdaftar di wilayah Samsat Kota Bandung I (Pajajaran) masih dapat melakukan pembayaran pajak 5 tahunan di Samsat Digital Terminal Leuwipanjang." }
     ]
+  },
+
+  /* Halaman Persyaratan (sumber: banner P3DW Pajajaran, lihat docs/persyaratan-layanan.md).
+     Item dokumen: "teks" atau ["teks", "catatan"]. Catatan diawali "Jika"/"Khusus" tampil sebagai label kondisi.
+     `cek: true` = item cek fisik, ditautkan ke SOP Cek Fisik. */
+  persyaratan: {
+    heading: "PERSYARATAN",
+    sub: "Layanan Samsat",
+    intro: "Pilih jenis pemilik kendaraan, lalu buka layanan untuk melihat dokumen yang perlu dibawa.",
+    owners: [
+      { id: "perorangan", label: "Perorangan" },
+      { id: "badan", label: "PT / Badan Hukum" }
+    ],
+    basis: "UU No. 22 Tahun 2009, Perpres No. 4 Tahun 2025, Perpol No. 7 Tahun 2021",
+    services: [
+      { id: "pajak-tahunan", icon: "tahunan", title: "Pajak Tahunan",
+        desc: "Pembayaran pajak kendaraan setiap tahun.",
+        perorangan: ["STNK asli", "KTP asli pemilik kendaraan"],
+        badan: [
+          "STNK asli",
+          "KTP asli pemilik kendaraan",
+          "Fotocopy KTP pimpinan / penanggung jawab",
+          "Kop surat keterangan yang ditandatangani pimpinan perusahaan",
+          "NPWP",
+          "NIB + lampiran"
+        ] },
+      { id: "pajak-5-tahunan", icon: "lima", title: "Perpanjangan Pajak 5 Tahunan",
+        desc: "Perpanjangan STNK dan penggantian pelat nomor.",
+        perorangan: [
+          "STNK asli",
+          "KTP asli pemilik",
+          ["BPKB asli + fotocopy legalisir BPKB", "Jika diagunkan: lampirkan surat keterangan dari bank atau leasing terkait, dengan kop surat dan tanda tangan basah"],
+          ["Surat kuasa bermaterai + fotocopy KTP penerima kuasa", "Jika diwakilkan"],
+          { t: "Cek fisik", n: "Kendaraan dihadirkan", cek: true },
+          "Fotocopy 1 rangkap"
+        ],
+        badan: [
+          "STNK asli",
+          ["BPKB asli", "Tidak diagunkan"],
+          "Fotocopy KTP pimpinan / penanggung jawab",
+          "Kop surat keterangan yang ditandatangani pimpinan perusahaan",
+          "NPWP",
+          "NIB + lampiran",
+          { t: "Cek fisik", n: "Kendaraan dihadirkan", cek: true },
+          ["Surat kuasa bermaterai + fotocopy KTP penerima kuasa", "Jika diwakilkan"],
+          "Fotocopy 1 rangkap"
+        ] },
+      { id: "bbn-2", icon: "bbn", title: "BBN II (Balik Nama)",
+        desc: "Balik nama kendaraan ke pemilik baru.",
+        perorangan: [
+          "BPKB asli",
+          "STNK asli",
+          ["KTP asli pemilik baru", "Yang akan diatasnamakan"],
+          "Kwitansi jual beli bermaterai / surat pelepasan kendaraan dari atas nama perusahaan",
+          { t: "Cek fisik", n: "Kendaraan dihadirkan", cek: true },
+          ["Surat kuasa bermaterai + fotocopy KTP penerima kuasa", "Jika diwakilkan"],
+          "Arsip Polri",
+          "Fotocopy 2 rangkap"
+        ],
+        badan: [
+          "BPKB asli",
+          "STNK asli",
+          "Fotocopy KTP pimpinan / penanggung jawab",
+          "Kwitansi jual beli bermaterai / surat pelepasan kendaraan dari atas nama perusahaan",
+          ["Surat keterangan kepemilikan kendaraan", "Dengan kop surat, tanda tangan basah, dan stempel perusahaan"],
+          ["Surat kuasa bermaterai + fotocopy KTP yang diberi kuasa", "Jika diwakilkan"],
+          "NPWP",
+          "Izin lokasi",
+          "NIB + lampiran",
+          "Fotocopy 2 rangkap",
+          "Arsip Polri",
+          { t: "Cek fisik", n: "Kendaraan dihadirkan", cek: true }
+        ] },
+      { id: "duplikat-stnk", icon: "duplikat", title: "Duplikat STNK",
+        desc: "Penggantian STNK yang hilang.",
+        // Satu daftar untuk semua pemilik
+        all: [
+          "BPKB asli",
+          "Surat kehilangan asli",
+          "KTP asli atas nama di STNK",
+          ["Kop surat pengantar, fotocopy NPWP, dan NIB + lampiran", "Khusus kendaraan atas nama perusahaan / badan hukum"],
+          ["Surat kuasa bermaterai cukup + fotocopy KTP yang diberi kuasa", "Jika diwakilkan"],
+          { t: "Cek fisik", n: "Kendaraan dihadirkan", cek: true },
+          "Arsip Polri"
+        ] }
+    ],
+    cekFisik: {
+      id: "cek-fisik", title: "SOP Cek Fisik",
+      desc: "Proses identifikasi dan verifikasi kendaraan bermotor (ranmor).",
+      steps: [
+        { t: "Identifikasi kendaraan", d: "Memastikan data kendaraan sesuai dengan dokumen." },
+        { t: "Verifikasi nomor rangka & nomor mesin", d: "Memeriksa nomor rangka dan nomor mesin pada kendaraan." },
+        { t: "Pemeriksaan warna, bentuk, jenis & tipe", d: "Mencocokkan warna, bentuk, jenis, dan tipe dengan dokumen." },
+        { t: "Verifikasi keselamatan & perlengkapan teknis", d: "Memastikan keselamatan dan kelengkapan teknis kendaraan." }
+      ],
+      checks: [
+        "Fungsi rem", "Kondisi rem", "Fungsi lampu-lampu", "Kondisi gas buang", "Kondisi spion",
+        "Kondisi ban", "Panel kontrol", "Speedometer", "Klakson", "Sabuk pengaman",
+        "Fungsi wiper", "Dongkrak", "Segitiga pengaman", "Kondisi ban serep", "Lampu pemberi isyarat"
+      ],
+      basis: [
+        "UU No. 22 Tahun 2009 tentang Lalu Lintas dan Angkutan Jalan",
+        "Perpol No. 7 Tahun 2021",
+        "Perkakor No. 1 Tahun 2022 tentang SOP Pemeriksaan Cek Fisik Kendaraan Bermotor"
+      ]
+    }
   }
 };

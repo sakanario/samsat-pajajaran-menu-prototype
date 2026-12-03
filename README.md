@@ -3,7 +3,7 @@
 Situs statis (HTML/CSS/JS biasa, tanpa build). Bisa di-host di mana saja; buka `index.html` lewat web server (bukan `file://`).
 
 ## Struktur
-- `index.html` beranda; `samsat-bale-asri-pusdai.html` Tanya Jawab (7 FAQ); `persyaratan.html`, `layanan.html`, `jadwal-samsat-keliling.html`, `berita-informasi.html`, `pengaduan-apresiasi.html` placeholder "Segera hadir".
+- `index.html` beranda; `samsat-bale-asri-pusdai.html` Tanya Jawab (7 FAQ); `persyaratan.html` Persyaratan (4 layanan + SOP Cek Fisik, data di `data.js` → `persyaratan`); `layanan.html`, `jadwal-samsat-keliling.html`, `berita-informasi.html`, `pengaduan-apresiasi.html` placeholder "Segera hadir".
 - `data.js` **semua konten** (menu, FAQ, kontak, logo). `app.js` merender halaman, `styles.css` tampilan.
 
 ## Yang masih TBD (isi di `data.js`)

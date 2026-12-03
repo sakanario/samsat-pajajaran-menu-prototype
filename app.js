@@ -274,6 +274,167 @@
       }).join("") + "</section>";
   }
 
+  /* ---------- Halaman Persyaratan ---------- */
+  var RQ_ICO = {
+    tahunan: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 14.5l2 2 4-4"/>',
+    lima: '<path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/><path d="M13.6 8.6h-3.1l-.4 3.1c.4-.3.9-.4 1.5-.4 1.4 0 2.3.9 2.3 2.2s-1 2.3-2.4 2.3c-1 0-1.8-.5-2.1-1.2"/>',
+    bbn: '<circle cx="8" cy="8" r="3"/><path d="M2.5 19c.4-3 2.6-5 5.5-5"/><circle cx="16.5" cy="12.5" r="3"/><path d="M11 21c.4-2.8 2.6-4.6 5.5-4.6s5.1 1.8 5.5 4.6"/><path d="M13 4.5h5.5V10M16.5 6.5l2-2"/>',
+    duplikat: '<rect x="8" y="7" width="12" height="14" rx="2.5"/><path d="M16 4.5A2.5 2.5 0 0 0 13.5 3H6.5A2.5 2.5 0 0 0 4 5.5v10A2.5 2.5 0 0 0 6.5 18"/><path d="M11 12h6M11 15.5h4"/>',
+    cek: '<path d="M4.5 15.5l1.6-4.4A2 2 0 0 1 8 9.8h8a2 2 0 0 1 1.9 1.3l1.6 4.4"/><rect x="3" y="15.5" width="18" height="4" rx="1.6"/><path d="M6 19.5v1.5M18 19.5v1.5"/><circle cx="17" cy="5" r="2.6"/><path d="M19 7l2 2"/>'
+  };
+  function rqIcon(k) {
+    return '<span class="rq-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + RQ_ICO[k] + "</svg></span>";
+  }
+  var CHEV = '<svg class="rq-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  function docItem(it) {
+    var o = typeof it === "string" ? { t: it } : Array.isArray(it) ? { t: it[0], n: it[1] } : it;
+    var note = "";
+    if (o.n) {
+      var cond = /^(Jika|Khusus)/.test(o.n);
+      note = cond ? '<span class="doc-cond">' + esc(o.n) + "</span>" : '<span class="doc-note">' + esc(o.n) + "</span>";
+    }
+    if (o.cek) note += '<a class="doc-link" href="#cek-fisik" data-open="cek-fisik">Lihat SOP Cek Fisik</a>';
+    return '<li><span class="doc-n" aria-hidden="true"></span><span class="doc-t">' + esc(o.t) + note + "</span></li>";
+  }
+  function docList(items) {
+    return '<ol class="doc-list">' + items.map(docItem).join("") + "</ol>";
+  }
+  function svcItems(s, owner) { return s.all || s[owner]; }
+
+  function rqCard(id, icon, title, meta, body) {
+    return '<article class="rq" id="' + id + '">' +
+      '<h2 class="rq-h"><button class="rq-head" type="button" aria-expanded="false" aria-controls="' + id + '-body">' +
+      rqIcon(icon) + '<span class="rq-tt"><span class="rq-title">' + esc(title) + '</span><span class="rq-meta">' + meta + "</span></span>" + CHEV +
+      "</button></h2>" +
+      '<div class="rq-body" id="' + id + '-body" role="region" aria-label="' + esc(title) + '" inert><div class="rq-clip"><div class="rq-inner">' + body + "</div></div></div></article>";
+  }
+
+  function countLabel(nItems) { return nItems + " dokumen"; }
+
+  function persyaratanPage(owner) {
+    var P = D.persyaratan, idx = 0;
+    P.owners.forEach(function (o, i) { if (o.id === owner) idx = i; });
+    var seg = '<div class="seg" role="radiogroup" aria-label="Jenis pemilik kendaraan" style="--i:' + idx + '"><span class="seg-thumb" aria-hidden="true"></span>' +
+      P.owners.map(function (o) {
+        return '<button class="seg-btn" type="button" role="radio" data-owner="' + o.id + '" aria-checked="' + (o.id === owner) + '">' + esc(o.label) + "</button>";
+      }).join("") + "</div>";
+
+    var cards = P.services.map(function (s) {
+      var items = svcItems(s, owner);
+      var body = '<p class="rq-desc">' + esc(s.desc) + "</p>" +
+        (s.all ? '<p class="rq-all">Berlaku untuk perorangan dan PT / badan hukum</p>' : "") +
+        '<div class="rq-docs" data-svc="' + s.id + '">' + docList(items) + "</div>" +
+        '<p class="rq-basis"><b>Dasar hukum</b>' + esc(P.basis) + "</p>";
+      return rqCard(s.id, s.icon, s.title, '<span data-count="' + s.id + '">' + countLabel(items.length) + "</span>", body);
+    }).join("");
+
+    var C = P.cekFisik;
+    var cekBody = '<p class="rq-desc">' + esc(C.desc) + "</p>" +
+      '<h3 class="rq-sub">Alur pemeriksaan</h3><ol class="steps">' + C.steps.map(function (st) {
+        return '<li><span class="step-n" aria-hidden="true"></span><span><b>' + esc(st.t) + "</b>" + esc(st.d) + "</span></li>";
+      }).join("") + "</ol>" +
+      '<h3 class="rq-sub">Item yang diperiksa</h3><ul class="checks">' + C.checks.map(function (c) {
+        return '<li><span class="chk" aria-hidden="true">' + TICK + "</span>" + esc(c) + "</li>";
+      }).join("") + "</ul>" +
+      '<div class="rq-basis"><b>Dasar hukum</b><ul>' + C.basis.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
+
+    return backBtn() +
+      '<section class="rq-headline"><h1 class="h-italic">' + esc(P.heading) + '</h1><p class="pill pill-sm">' + esc(P.sub) + "</p>" +
+      '<p class="rq-intro">' + esc(P.intro) + "</p></section>" +
+      '<div class="seg-wrap">' + seg + "</div>" +
+      '<section class="rq-list" aria-label="Daftar persyaratan layanan">' + cards +
+      rqCard(C.id, "cek", C.title, C.steps.length + " tahap · " + C.checks.length + " item", cekBody) + "</section>";
+  }
+
+  function initPersyaratan() {
+    var P = D.persyaratan, KEY = "sadaya.owner";
+
+    function setOpen(card, open, instant) {
+      var btn = card.querySelector(".rq-head"), body = card.querySelector(".rq-body");
+      if (instant) card.classList.add("no-anim");
+      card.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) body.removeAttribute("inert"); else body.setAttribute("inert", "");
+      if (instant) { void card.offsetHeight; card.classList.remove("no-anim"); }
+    }
+
+    // Buka/tutup kartu. Transisi CSS memulai dari nilai saat ini, jadi bisa dibalik di tengah gerakan.
+    app.addEventListener("click", function (e) {
+      var head = e.target.closest(".rq-head");
+      if (head) { var c = head.closest(".rq"); setOpen(c, !c.classList.contains("open")); return; }
+      var link = e.target.closest("[data-open]");
+      if (link) {
+        e.preventDefault();
+        var target = document.getElementById(link.getAttribute("data-open"));
+        if (!target) return;
+        var wasOpen = target.classList.contains("open");
+        setOpen(target, true);
+        history.replaceState(null, "", "#" + target.id);
+        target.querySelector(".rq-head").focus({ preventScroll: true });
+        // Gulir setelah kartu selesai membuka: selama mengembang, halaman belum cukup tinggi untuk mencapai kartu.
+        var done = false, go = function () {
+          if (done) return; done = true;
+          target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+        };
+        if (wasOpen) go();
+        else {
+          var tb = target.querySelector(".rq-body");
+          tb.addEventListener("transitionend", function onEnd(ev) {
+            if (ev.target !== tb) return; // abaikan transisi anak yang menggelembung
+            tb.removeEventListener("transitionend", onEnd); go();
+          });
+          setTimeout(go, 600);
+        }
+      }
+    });
+
+    // Segmented control: Perorangan / PT-Badan Hukum
+    var seg = app.querySelector(".seg"), btns = seg.querySelectorAll(".seg-btn");
+    var current = (seg.querySelector('[aria-checked="true"]') || btns[0]).getAttribute("data-owner");
+    function setOwner(owner, focus) {
+      if (owner === current) { if (focus) seg.querySelector('[data-owner="' + owner + '"]').focus(); return; }
+      current = owner;
+      var i = 0;
+      Array.prototype.forEach.call(btns, function (b, k) {
+        var on = b.getAttribute("data-owner") === owner;
+        b.setAttribute("aria-checked", String(on));
+        b.tabIndex = on ? 0 : -1;
+        if (on) { i = k; if (focus) b.focus(); }
+      });
+      seg.style.setProperty("--i", i);
+      P.services.forEach(function (s) {
+        if (s.all) return;
+        var items = svcItems(s, owner);
+        var box = app.querySelector('[data-svc="' + s.id + '"]');
+        box.innerHTML = docList(items);
+        box.classList.remove("swap"); void box.offsetWidth; box.classList.add("swap");
+        app.querySelector('[data-count="' + s.id + '"]').textContent = countLabel(items.length);
+      });
+      try { localStorage.setItem(KEY, owner); } catch (err) {}
+    }
+    Array.prototype.forEach.call(btns, function (b, k) {
+      b.tabIndex = b.getAttribute("aria-checked") === "true" ? 0 : -1;
+      // Umpan balik saat ditekan (pointerdown), bukan saat dilepas
+      b.addEventListener("pointerdown", function () { setOwner(b.getAttribute("data-owner")); });
+      b.addEventListener("click", function () { setOwner(b.getAttribute("data-owner")); });
+      b.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        setOwner(btns[(k + d + btns.length) % btns.length].getAttribute("data-owner"), true);
+      });
+    });
+
+    // Tautan langsung, mis. persyaratan.html#bbn-2
+    var h = location.hash.slice(1), first = h && document.getElementById(h);
+    if (first && first.classList.contains("rq")) {
+      setOpen(first, true, true);
+      first.scrollIntoView({ block: "start" });
+    }
+  }
+
   function placeholderPage(id) {
     var m = D.menu.filter(function (x) { return x.id === id; })[0];
     if (!m) return backBtn();
@@ -304,9 +465,15 @@
   var main;
   if (page === "home") main = brandBlock() + grid();
   else if (page === "bale-asri") main = faqPage();
+  else if (page === "persyaratan" && D.persyaratan) {
+    var owner = D.persyaratan.owners[0].id;
+    try { var saved = localStorage.getItem("sadaya.owner"); if (saved && D.persyaratan.owners.some(function (o) { return o.id === saved; })) owner = saved; } catch (err) {}
+    main = persyaratanPage(owner);
+  }
   else main = placeholderPage(page);
 
   app.innerHTML = DEFS + header(page === "home") + '<main class="content' + (page === "home" ? " content-home" : "") + '">' + main + "</main>" + footer();
+  if (page === "persyaratan" && D.persyaratan) initPersyaratan();
 
   /* Toast untuk tombol TBD */
   var toast = document.createElement("div");
