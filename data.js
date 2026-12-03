@@ -21,8 +21,8 @@ window.SADAYA = {
   },
 
   contacts: {
-    // TBD: isi nomor call center, mis. "tel:+62221234567". Kosong = tampil "TBD".
-    callCenter: "",
+    // Nomor call center (format "tel:..."). Kosong = tampil "TBD".
+    callCenter: "tel:150410",
     whatsapp: "https://wa.me/6281122301818",
     whatsappDisplay: "0811-2230-1818",
     // TBD: isi URL website resmi. Kosong = tampil "TBD".
