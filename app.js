@@ -1,5 +1,5 @@
 /* SADAYA – merender halaman dari data.js. Tanpa build step.
-   Semua ikon dan ornamen dibuat sebagai SVG inline (tanpa gambar eksternal). */
+   Ikon dibuat sebagai SVG inline; ornamen awan memakai gambar di img/awan/. */
 (function () {
   var D = window.SADAYA;
   var page = document.body.getAttribute("data-page");
@@ -22,40 +22,16 @@
     '<linearGradient id="gL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f9ff"/><stop offset="1" stop-color="#c6e0fb"/></linearGradient>' +
     '<linearGradient id="gG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe08a"/><stop offset="1" stop-color="#16a84a"/></linearGradient>' +
     '<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d27a"/><stop offset=".5" stop-color="#c9932e"/><stop offset="1" stop-color="#e9c165"/></linearGradient>' +
-    '<linearGradient id="gCloud" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9dcff"/><stop offset=".55" stop-color="#4ea2ee"/><stop offset="1" stop-color="#2470d0"/></linearGradient>' +
     '<linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5db2f1"/><stop offset=".7" stop-color="#bfe3fb"/><stop offset="1" stop-color="#e6f4ff"/></linearGradient>' +
     '<linearGradient id="gArch" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3d52"/><stop offset="1" stop-color="#6d7f93"/></linearGradient>' +
     '<linearGradient id="gGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9c1cb"/><stop offset="1" stop-color="#eef1f4"/></linearGradient>' +
     "</defs></svg>";
 
   /* ---------- Ornamen mega mendung ----------
-     Awan = kumpulan lingkaran. Tiap lapisan menggambar semua lingkaran dengan radius sedikit
-     lebih besar dan warna berbeda, sehingga terbentuk pita-pita garis tepi khas mega mendung. */
-  var CLOUD_LAYERS = [[9, "#0b3b8f"], [6.6, "#3b8fe2"], [4.6, "#eaf7ff"], [2.6, "#2a7bd6"], [0, "url(#gCloud)"]];
-
-  function spiral(cx, cy, R, rot) {
-    var turns = 1.7, steps = 44, d = "";
-    for (var i = 0; i <= steps; i++) {
-      var t = i / steps, a = rot + t * turns * Math.PI * 2, r = R * (1 - t * 0.86);
-      d += (i ? "L" : "M") + n(cx + Math.cos(a) * r) + " " + n(cy + Math.sin(a) * r);
-    }
-    return d;
-  }
-
-  function cloudGroup(circles) {
-    var out = "";
-    CLOUD_LAYERS.forEach(function (L) {
-      out += '<g fill="' + L[1] + '">' + circles.map(function (c) {
-        return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + (c[2] + L[0]) + '"/>';
-      }).join("") + "</g>";
-    });
-    circles.forEach(function (c, i) {
-      if (c[2] < 12) return;
-      var d = spiral(c[0], c[1], c[2] * 0.78, (i * 1.9) % 6.28);
-      out += '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + n(c[2] * 0.17) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="' + d + '" fill="none" stroke="#1f6ccc" stroke-width="' + n(c[2] * 0.07) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-    });
-    return out;
+     Awan memakai gambar di img/awan/ (PNG transparan -> WebP). */
+  var AWAN = "img/awan/";
+  function awan(file, cls) {
+    return '<img class="awan ' + cls + '" src="' + AWAN + file + '.webp" alt="" aria-hidden="true" decoding="async">';
   }
 
   function svgWrap(cls, vb, body, par) {
@@ -69,32 +45,26 @@
       '<path d="M0 64C70 40 140 46 210 64S330 84 400 52V100H0z" fill="#8ccaf7" opacity=".55"/>' +
       '<path d="M0 74C80 54 150 60 220 76S340 92 400 66V100H0z" fill="#e4f2ff"/>' +
       '<path d="M0 74C80 54 150 60 220 76S340 92 400 66" fill="none" stroke="#f7c51e" stroke-width="4.5" stroke-linecap="round"/>';
-    var clouds = cloudGroup([[-4, 62, 21], [28, 76, 15], [54, 86, 10], [6, 98, 14]]) +
-      cloudGroup([[404, 48, 20], [374, 66, 14], [350, 80, 9], [400, 88, 15]]);
-    // Gelombang di bawah konten, awan di atas konten (boleh meluber keluar header)
-    return svgWrap("hero-band", "0 0 400 100", body) + svgWrap("hero-band hero-band-clouds", "0 0 400 100", clouds);
+    return svgWrap("hero-band", "0 0 400 100", body) +
+      awan("awan-gunung", "aw-hero-l") + awan("awan-sudut", "aw-hero-r");
   }
 
   function heroTopCloud() {
-    return svgWrap("hero-cloud-top", "0 0 120 60", cloudGroup([[104, 10, 17], [76, 0, 12], [120, 36, 13]]), "xMaxYMin meet");
+    return awan("awan-sudut", "aw-hero-top");
   }
 
   // Pita awan di atas footer
   function footBand() {
     var body =
-      '<path d="M0 40C60 26 120 30 200 44S330 52 400 34V80H0z" fill="#9fd3fa" opacity=".6"/>' +
-      cloudGroup([[4, 44, 19], [36, 56, 14], [64, 64, 9], [-6, 66, 14]]) +
-      cloudGroup([[196, 66, 10], [220, 70, 7]]) +
-      cloudGroup([[396, 38, 19], [366, 54, 14], [340, 64, 9], [404, 62, 14]]) +
       '<path d="M0 66C70 52 140 56 210 68S330 78 400 60V80H0z" fill="#0f47a8"/>' +
       '<path d="M0 66C70 52 140 56 210 68S330 78 400 60" fill="none" stroke="#f7c51e" stroke-width="4" stroke-linecap="round"/>';
-    return svgWrap("foot-band", "0 0 400 80", body);
+    return '<div class="foot-deco"><div class="aw-foot-strip" aria-hidden="true"></div>' +
+      awan("awan-gunung", "aw-foot-l") + awan("awan-gunung", "aw-foot-r") +
+      svgWrap("foot-band", "0 0 400 80", body) + "</div>";
   }
 
   function footBottomClouds() {
-    return svgWrap("foot-clouds", "0 0 400 40",
-      cloudGroup([[16, 38, 14], [44, 44, 10], [200, 42, 12], [224, 48, 9], [362, 38, 14], [390, 46, 11]]),
-      "xMidYMax slice");
+    return '<div class="foot-clouds" aria-hidden="true"></div>';
   }
 
   /* ---------- Ilustrasi gedung (placeholder sampai foto tersedia) ---------- */
