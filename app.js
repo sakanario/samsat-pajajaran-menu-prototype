@@ -352,26 +352,27 @@
     var P = D.persyaratan, KEY = "sadaya.owner";
 
     /* Buka/tutup kartu tanpa menganimasikan tinggi (yang memicu layout + paint tiap frame dan patah-patah di HP).
-       Teknik FLIP: tata letak berubah sekali, lalu kartu-kartu di bawahnya digeser dengan transform (dikerjakan GPU)
-       dari posisi lama ke posisi baru. Kartu di bawah menutupi isi yang sedang terbuka, lalu meluncur turun membukanya.
-       Saat menutup, kartu di bawah meluncur naik menutupi isi, baru kemudian tata letak dilipat.
-       Bisa dibalik di tengah gerakan: animasi baru dimulai dari posisi yang sedang tampil. */
-    var EASE = "cubic-bezier(.22, 1, .36, 1)", DUR = 420, run = null;
+       Tata letak berubah sekali; yang dianimasikan hanya "h" = berapa px isi kartu yang masih tersembunyi:
+       - kartu-kartu di bawahnya digeser translateY(-h) (dikerjakan GPU) sehingga menutupi isi lalu meluncur membukanya;
+       - kartu itu sendiri dipotong clip-path dari bawah setinggi h, dengan sudut membulat, jadi tepinya ikut turun mulus.
+       Kurva = pegas teredam kritis (gaya Apple, damping 1.0, response 0.4 dtk): mulai dari diam, tanpa pantulan.
+       Bisa dibalik di tengah gerakan: animasi baru dimulai dari h yang sedang tampil. */
+    var DUR = 600, OMEGA = 2 * Math.PI / 0.4, STEPS = 40, SHADOW = 30, run = null;
 
-    function curY(el) {
-      var t = getComputedStyle(el).transform;
-      return t && t !== "none" ? new DOMMatrixReadOnly(t).m42 : 0;
-    }
-    function movers(card) {
-      var list = [], el = card.nextElementSibling;
-      for (; el; el = el.nextElementSibling) list.push(el);
-      return list; // kartu terakhir: tanpa gerakan geser, isi cukup memudar
+    function spring(t) { return 1 - (1 + OMEGA * t) * Math.exp(-OMEGA * t); }
+    // h -> batas bawah clip. h = 0 memberi -SHADOW px supaya bayangan kartu tidak terpotong di akhir.
+    function clipFor(h, H) { return "inset(-" + SHADOW + "px 0px " + (h * (H + SHADOW) / H - SHADOW) + "px 0px round 20px)"; }
+    function hiddenNow(card, H) {
+      var m = (getComputedStyle(card).clipPath || "").match(/-?[\d.]+px/g);
+      if (!m || m.length < 3) return null;
+      return (parseFloat(m[2]) + SHADOW) * H / (H + SHADOW);
     }
     function finishRun() {
       if (!run) return;
       var r = run; run = null;
+      if (r.scroll) cancelAnimationFrame(r.scroll.id);
+      if (r.commit) r.commit(); // tata letak dilipat dulu, lalu animasi dilepas: satu frame yang sama, tanpa loncatan
       r.anims.forEach(function (a) { a.cancel(); });
-      if (r.commit) r.commit();
     }
     function setExpanded(card, open) {
       card.classList.toggle("expanded", open);
@@ -383,37 +384,51 @@
     function toggle(card, open, instant) {
       if (run && run.card !== card) finishRun();
       var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var els = movers(card), offs = els.map(function () { return 0; });
-      if (run) { // kartu yang sama sedang bergerak: ambil posisi tampil, lalu hentikan
-        offs = els.map(curY);
+      var h0 = null;
+      if (run) { // kartu yang sama sedang bergerak: baca posisi yang tampil, lalu hentikan
+        h0 = hiddenNow(card, run.H);
+        if (run.scroll) cancelAnimationFrame(run.scroll.id); // posisi gulir berhenti di tempatnya
         run.anims.forEach(function (a) { a.cancel(); });
         run = null;
       }
       setExpanded(card, open);
-
       if (instant || reduce) { card.classList.toggle("open", open); return; }
 
-      var from, to;
-      if (open) {
-        if (!card.classList.contains("open")) {
-          var before = els.map(function (el) { return el.getBoundingClientRect().top; });
-          card.classList.add("open");
-          from = els.map(function (el, i) { return before[i] - el.getBoundingClientRect().top + offs[i]; });
-        } else from = offs;
-        to = 0;
-      } else {
-        from = offs;
-        to = -card.querySelector(".rq-body").offsetHeight;
-      }
+      var wasLaidOut = card.classList.contains("open");
+      card.classList.add("open");
+      var H = card.querySelector(".rq-body").offsetHeight;
+      if (h0 === null) h0 = wasLaidOut ? 0 : H;
+      var h1 = open ? 0 : H;
 
-      var anims = els.map(function (el, i) {
-        return el.animate(
-          [{ transform: "translateY(" + from[i] + "px)" }, { transform: "translateY(" + to + "px)" }],
-          { duration: DUR, easing: EASE, fill: "forwards" });
-      });
-      var r = run = { card: card, anims: anims, commit: open ? null : function () { card.classList.remove("open"); } };
-      anims[0] && (anims[0].onfinish = function () { if (run === r) finishRun(); });
-      if (!anims.length) finishRun();
+      var els = [], el = card.nextElementSibling;
+      for (; el; el = el.nextElementSibling) els.push(el);
+      var kMove = [], kClip = [];
+      for (var i = 0; i <= STEPS; i++) {
+        var f = i / STEPS, h = h0 + (h1 - h0) * (i === STEPS ? 1 : spring(f * DUR / 1000));
+        kMove.push({ offset: f, transform: "translateY(" + (-h) + "px)" });
+        kClip.push({ offset: f, clipPath: clipFor(h, H) });
+      }
+      var opts = { duration: DUR, easing: "linear", fill: "forwards" };
+      var anims = [card.animate(kClip, opts)].concat(els.map(function (e) { return e.animate(kMove, opts); }));
+      var r = run = { card: card, H: H, anims: anims, commit: open ? null : function () { card.classList.remove("open"); } };
+      anims[0].onfinish = function () { if (run === r) finishRun(); };
+
+      /* Menutup di dekat dasar halaman: setelah dilipat, halaman lebih pendek dari posisi gulir sekarang
+         dan browser akan memaksa gulir naik sekaligus (terasa "jeglek"). Maka posisi gulir ikut diturunkan
+         dengan kurva pegas yang sama selama animasi, sehingga saat dilipat tidak ada yang meloncat. */
+      if (!open) {
+        var y0 = window.scrollY;
+        var yEnd = Math.max(0, document.documentElement.scrollHeight - H - window.innerHeight);
+        if (y0 > yEnd) {
+          var t0 = performance.now(), sc = r.scroll = { id: 0 };
+          var step = function (now) {
+            var t = Math.min(1, (now - t0) / DUR);
+            window.scrollTo(0, y0 - (y0 - yEnd) * (t >= 1 ? 1 : spring(t * DUR / 1000)));
+            if (t < 1) sc.id = requestAnimationFrame(step);
+          };
+          sc.id = requestAnimationFrame(step);
+        }
+      }
     }
 
     app.addEventListener("click", function (e) {

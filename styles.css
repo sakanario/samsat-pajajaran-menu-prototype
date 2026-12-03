@@ -12,7 +12,7 @@
   --font: "Segoe UI", "Poppins", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-anchor: none; } /* tanpa scroll anchoring: kartu yang dilipat tidak membuat halaman meloncat */
 body {
   margin: 0; color: var(--ink); font: 16px/1.5 var(--font);
   background:
