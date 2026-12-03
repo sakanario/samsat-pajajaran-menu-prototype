@@ -44,7 +44,9 @@ window.SADAYA = {
     // Membuka halaman Tanya Jawab (samsat-bale-asri-pusdai.html).
     { id: "berita", label: "Berita & Informasi", href: "samsat-bale-asri-pusdai.html", new: true,
       desc: "Berita dan pengumuman terbaru dari Samsat Pajajaran." },
-    { id: "pengaduan", label: "Pengaduan & Apresiasi", href: "pengaduan-apresiasi.html",
+    { id: "pengaduan", label: "Pengaduan & Apresiasi",
+      // Diarahkan ke Curhat Samsat Jabar (Pandawa) untuk wilayah Samsat Pajajaran.
+      href: "https://bapenda.jabarprov.go.id/pandawa/curhat-samsat-jabar?kd_wil=12000",
       desc: "Sampaikan pengaduan dan apresiasi Anda." }
   ],
 
