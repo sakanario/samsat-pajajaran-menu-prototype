@@ -54,6 +54,24 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-ra
 .aw-hero-r { right: -40px; bottom: -6px; width: 108px; z-index: 3; filter: drop-shadow(0 4px 6px rgba(13, 63, 148, .22)); }
 .hero-inner .aw-hero-l { width: 60%; }
 .hero-inner .aw-hero-r { width: 92px; right: -34px; }
+/* Pendar biru: awan menyatu dengan langit, foto, dan latar di sekitarnya */
+.aw-hero-top, .aw-hero-r, .aw-hero-l, .aw-foot-l, .aw-foot-r { filter: drop-shadow(0 0 10px rgba(110, 185, 255, .55)); }
+.hero::before { /* kabut biru di belakang awan header (di atas foto) */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    radial-gradient(170px 100px at 0% 84%, rgba(80, 160, 245, .65), transparent 75%),
+    radial-gradient(130px 120px at 100% 88%, rgba(80, 160, 245, .65), transparent 75%),
+    radial-gradient(120px 100px at 100% 0%, rgba(80, 160, 245, .6), transparent 75%);
+}
+.content::before { /* pendar lanjutan di bawah gelombang header */
+  content: ""; position: absolute; left: 0; right: 0; top: -20px; height: 260px; z-index: -1; pointer-events: none;
+  /* Pusat pendar cukup jauh dari tepi atas supaya sudah pudar sebelum tepi itu (tidak ada garis potong). */
+  background:
+    radial-gradient(160px 120px at 100% 40%, rgba(100, 178, 248, .55), transparent 75%),
+    radial-gradient(170px 110px at 0% 46%, rgba(100, 178, 248, .45), transparent 75%),
+    /* sambungan mulus dari isian gelombang header ke latar konten */
+    linear-gradient(180deg, rgba(228, 242, 255, 0) 0, #e4f2ff 20px, rgba(214, 235, 253, .85) 44px, rgba(228, 242, 255, 0) 150px);
+}
 
 .hero-top { position: relative; z-index: 3; padding: 12px 0 0 6px; }
 
@@ -220,6 +238,13 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-ra
 /* ================= Footer ================= */
 .foot { position: relative; flex: none; margin-top: 4px; }
 .foot-deco { position: relative; margin-top: 30px; }
+.foot-deco::before { /* kabut biru naik dari footer, menyatukan awan dengan latar konten */
+  content: ""; position: absolute; left: 0; right: 0; bottom: 20px; height: 170px; pointer-events: none;
+  background:
+    radial-gradient(180px 120px at 0% 100%, rgba(80, 160, 240, .45), transparent 75%),
+    radial-gradient(180px 120px at 100% 100%, rgba(80, 160, 240, .45), transparent 75%),
+    linear-gradient(180deg, rgba(150, 205, 250, 0) 0%, rgba(120, 190, 250, .45) 100%);
+}
 .foot-band { position: relative; z-index: 1; display: block; width: 100%; height: auto; margin-bottom: -1px; }
 .aw-foot-strip { /* deret awan tersambung, kaki awan tertutup gelombang biru */
   position: absolute; left: 0; right: 0; bottom: 6px; height: 44px;
