@@ -69,6 +69,54 @@ window.SADAYA = {
     ]
   },
 
+  /* Halaman Jadwal Samsat Keliling (sumber: banner Samsat Pajajaran, lihat docs/jadwal-samsat-keliling.md).
+     Tiap hari: `jam` = jam layanan hari itu; `stops` = lokasi per unit (Samkel). `jam` di stop menimpa jam hari.
+     `at` = nama jalan / kawasan, `spot` = patokan lokasi. `maps` = teks pencarian Google Maps. */
+  jadwal: {
+    heading: "SAMSAT KELILING",
+    sub: "Jadwal Layanan",
+    intro: "Pilih hari untuk melihat lokasi dua unit Samsat Keliling (Samkel).",
+    closed: "Hari Minggu tidak ada layanan Samsat Keliling.",
+    days: [
+      { id: "senin", label: "Senin", short: "Sen", jam: "09.00 – 12.30",
+        stops: [
+          { at: "Sumbersari Indah", spot: "Belakang Yogya Sumbersari Junction" },
+          { at: "Jl. Astana Anyar", spot: "Depan Polsek Astana Anyar" }
+        ] },
+      { id: "selasa", label: "Selasa", short: "Sel", jam: "09.00 – 12.30",
+        stops: [
+          { at: "Jl. Mohammad Toha", spot: "Depan Kantor Perwakilan BPK RI Jawa Barat" },
+          { at: "Jl. Cicendo", spot: "Depan Honda IBRM" }
+        ] },
+      { id: "rabu", label: "Rabu", short: "Rab", jam: "09.00 – 12.30",
+        stops: [
+          { at: "Jl. Cipaganti", spot: "Depan Masjid Besar Cipaganti" },
+          { at: "Jl. Oto Iskandar Dinata", spot: "Depan Pasar Baru Bandung" }
+        ] },
+      { id: "kamis", label: "Kamis", short: "Kam", jam: "09.00 – 12.30",
+        stops: [
+          { at: "Cibaduyut Bandung", spot: "Komplek Singgasana Pradana" },
+          { at: "Sumbersari Indah", spot: "Belakang Yogya Sumbersari Junction" }
+        ] },
+      { id: "jumat", label: "Jumat", short: "Jum", jam: "09.00 – 12.30",
+        stops: [
+          { at: "Jl. Astana Anyar", spot: "Depan Polsek Astana Anyar", jam: "09.00 – 11.30" },
+          { at: "Jl. Cipaganti", spot: "Depan Masjid Besar Cipaganti" }
+        ] },
+      { id: "sabtu", label: "Sabtu", short: "Sab", jam: "08.30 – 11.00",
+        stops: [
+          { at: "Kebon Kalapa Bandung", spot: "ITC Kebon Kalapa" },
+          { at: "Jl. Cicendo", spot: "Depan Honda IBRM" }
+        ] }
+    ],
+    hours: [
+      { d: "Senin – Kamis", t: "09.00 – 12.30 WIB" },
+      { d: "Jumat · Samkel 1", t: "09.00 – 11.30 WIB" },
+      { d: "Jumat · Samkel 2", t: "09.00 – 12.30 WIB" },
+      { d: "Sabtu", t: "08.30 – 11.00 WIB" }
+    ]
+  },
+
   /* Halaman Persyaratan (sumber: banner P3DW Pajajaran, lihat docs/persyaratan-layanan.md).
      Item dokumen: "teks" atau ["teks", "catatan"]. Catatan diawali "Jika"/"Khusus" tampil sebagai label kondisi.
      `cek: true` = item cek fisik, ditautkan ke SOP Cek Fisik. */

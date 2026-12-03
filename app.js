@@ -493,6 +493,72 @@
     }
   }
 
+  /* ---------- Halaman Jadwal Samsat Keliling ---------- */
+  var CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></g></svg>';
+  var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-4 0-7 3-7 6.9 0 5 7 12.1 7 12.1s7-7.1 7-12.1c0-3.9-3-6.9-7-6.9z" fill="currentColor"/><circle cx="12" cy="9.4" r="2.6" fill="#fff"/></svg>';
+
+  // Indeks hari ini di daftar jadwal (Senin = 0). Minggu = -1 (tidak ada layanan).
+  function todayIdx(days) {
+    var names = ["minggu", "senin", "selasa", "rabu", "kamis", "jumat", "sabtu"], id = names[new Date().getDay()];
+    for (var i = 0; i < days.length; i++) if (days[i].id === id) return i;
+    return -1;
+  }
+
+  function jadwalPage(sel, today) {
+    var J = D.jadwal;
+    var tabs = '<div class="seg seg-days" role="tablist" aria-label="Pilih hari" style="--i:' + sel + '"><span class="seg-thumb" aria-hidden="true"></span>' +
+      J.days.map(function (d, i) {
+        return '<button class="seg-btn' + (i === today ? " is-today" : "") + '" type="button" role="tab" id="tab-' + d.id + '" aria-controls="jd-' + d.id + '"' +
+          ' aria-selected="' + (i === sel) + '" tabindex="' + (i === sel ? 0 : -1) + '" data-day="' + i + '"><span aria-hidden="true">' + esc(d.short) + '</span><span class="sr">' + esc(d.label) + "</span></button>";
+      }).join("") + "</div>";
+
+    var panels = J.days.map(function (d, i) {
+      var stops = d.stops.map(function (s, k) {
+        var q = encodeURIComponent(s.spot + ", " + s.at + ", Bandung");
+        return '<li class="jd-stop"><div class="jd-stop-top"><span class="jd-unit">Samkel ' + (k + 1) + '</span>' +
+          '<span class="jd-jam">' + CLOCK + esc(s.jam || d.jam) + " WIB</span></div>" +
+          '<p class="jd-spot">' + esc(s.spot) + "</p>" +
+          '<p class="jd-at">' + PIN + esc(s.at) + "</p>" +
+          '<a class="jd-map" href="https://www.google.com/maps/search/?api=1&amp;query=' + q + '" target="_blank" rel="noopener">Buka di Maps<span class="sr"> (' + esc(s.spot) + ")</span></a></li>";
+      }).join("");
+      return '<section class="jd-panel" id="jd-' + d.id + '" role="tabpanel" aria-labelledby="tab-' + d.id + '" tabindex="0"' + (i === sel ? "" : " hidden") + ">" +
+        '<h2 class="jd-day">' + esc(d.label) + (i === today ? '<span class="jd-today">Hari ini</span>' : "") + "</h2>" +
+        '<ol class="jd-stops">' + stops + "</ol></section>";
+    }).join("");
+
+    var hours = '<section class="jd-hours" aria-label="Jam layanan"><h2 class="rq-sub">Jam layanan</h2><dl>' +
+      J.hours.map(function (h) { return "<div><dt>" + esc(h.d) + "</dt><dd>" + esc(h.t) + "</dd></div>"; }).join("") + "</dl></section>";
+
+    return '<section class="rq-headline"><div class="title-row">' + backBtn() + '<h1 class="h-italic">' + esc(J.heading) + '</h1></div><p class="pill pill-sm">' + esc(J.sub) + "</p>" +
+      '<p class="rq-intro">' + esc(J.intro) + "</p></section>" +
+      (today < 0 ? '<p class="jd-closed">' + esc(J.closed) + "</p>" : "") +
+      '<div class="seg-wrap">' + tabs + "</div>" + panels + hours;
+  }
+
+  function initJadwal() {
+    var seg = app.querySelector(".seg-days"), btns = seg.querySelectorAll(".seg-btn"), panels = app.querySelectorAll(".jd-panel");
+    function select(i, focus) {
+      seg.style.setProperty("--i", i);
+      Array.prototype.forEach.call(btns, function (b, k) {
+        b.setAttribute("aria-selected", k === i); b.tabIndex = k === i ? 0 : -1;
+        panels[k].hidden = k !== i;
+      });
+      if (focus) btns[i].focus();
+      try { history.replaceState(null, "", "#" + D.jadwal.days[i].id); } catch (err) {}
+    }
+    Array.prototype.forEach.call(btns, function (b, k) {
+      b.addEventListener("click", function () { select(k); });
+      b.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (e.key === "Home") return e.preventDefault(), select(0, true);
+        if (e.key === "End") return e.preventDefault(), select(btns.length - 1, true);
+        if (!d) return;
+        e.preventDefault();
+        select((k + d + btns.length) % btns.length, true);
+      });
+    });
+  }
+
   function placeholderPage(id) {
     var m = D.menu.filter(function (x) { return x.id === id; })[0];
     if (!m) return backBtn();
@@ -528,10 +594,17 @@
     try { var saved = localStorage.getItem("sadaya.owner"); if (saved && D.persyaratan.owners.some(function (o) { return o.id === saved; })) owner = saved; } catch (err) {}
     main = persyaratanPage(owner);
   }
+  else if (page === "jadwal" && D.jadwal) {
+    // Hari terpilih: dari tautan (#rabu), lalu hari ini, lalu Senin (Minggu tidak ada layanan).
+    var today = todayIdx(D.jadwal.days), sel = Math.max(today, 0), hd = location.hash.slice(1);
+    D.jadwal.days.forEach(function (d, i) { if (d.id === hd) sel = i; });
+    main = jadwalPage(sel, today);
+  }
   else main = placeholderPage(page);
 
   app.innerHTML = DEFS + header(page === "home") + '<main class="content' + (page === "home" ? " content-home" : "") + '">' + main + "</main>" + footer();
   if (page === "persyaratan" && D.persyaratan) initPersyaratan();
+  if (page === "jadwal" && D.jadwal) initJadwal();
 
   /* Toast untuk tombol TBD */
   var toast = document.createElement("div");
