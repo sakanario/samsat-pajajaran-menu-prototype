@@ -73,51 +73,58 @@ window.SADAYA = {
     ]
   },
 
-  /* Halaman Jadwal Samsat Keliling (sumber: banner Samsat Pajajaran, lihat docs/jadwal-samsat-keliling.md).
-     Tiap hari: `jam` = jam layanan hari itu; `stops` = lokasi per unit (Samkel). `jam` di stop menimpa jam hari.
-     `at` = nama jalan / kawasan, `spot` = patokan lokasi. `maps` = teks pencarian Google Maps. */
+  /* Halaman Jadwal Samsat Keliling (sumber: banner Samsat Pajajaran, lihat docs/jadwal-samsat-keliling-v2.md).
+     Tiap hari: `jam` = jam layanan hari itu; `stops` = lokasi layanan. `jam` di stop menimpa jam hari.
+     `unit` = label layanan (default "Samling I" / "Samling II" sesuai urutan); `kind` = gaya label (nongki / minggu).
+     `spot` = nama lokasi, `at` = jalan / kawasan (opsional). Pencarian Maps memakai spot + at + "Bandung". */
   jadwal: {
     heading: "SAMSAT KELILING",
     sub: "Jadwal Layanan",
-    intro: "Pilih hari untuk melihat lokasi dua unit Samsat Keliling (Samkel).",
-    closed: "Hari Minggu tidak ada layanan Samsat Keliling.",
+    intro: "Pilih hari untuk melihat lokasi Samsat Keliling (Samling), Samsat Nongki, dan Samsat Minggu.",
     days: [
-      { id: "senin", label: "Senin", short: "Sen", jam: "09.00 – 12.30",
+      { id: "senin", label: "Senin", short: "Sen", jam: "08.30 – 14.00",
         stops: [
-          { at: "Sumbersari Indah", spot: "Belakang Yogya Sumbersari Junction" },
-          { at: "Jl. Astana Anyar", spot: "Depan Polsek Astana Anyar" }
+          { spot: "Yogya Sumbersari", at: "Sumbersari Indah" },
+          { spot: "Polsek Astana Anyar", at: "Jl. Astana Anyar" }
         ] },
-      { id: "selasa", label: "Selasa", short: "Sel", jam: "09.00 – 12.30",
+      { id: "selasa", label: "Selasa", short: "Sel", jam: "08.30 – 14.00",
         stops: [
-          { at: "Jl. Mohammad Toha", spot: "Depan Kantor Perwakilan BPK RI Jawa Barat" },
-          { at: "Jl. Cicendo", spot: "Depan Honda IBRM" }
+          { spot: "BPK RI Perwakilan Jabar", at: "Jl. Mohammad Toha" },
+          { spot: "Honda IBRM Cicendo", at: "Jl. Cicendo" },
+          { unit: "Samsat Nongki", kind: "nongki", spot: "Miko Mall Kopo", at: "Kopo", jam: "15.00 – 18.00" }
         ] },
-      { id: "rabu", label: "Rabu", short: "Rab", jam: "09.00 – 12.30",
+      { id: "rabu", label: "Rabu", short: "Rab", jam: "08.30 – 14.00",
         stops: [
-          { at: "Jl. Cipaganti", spot: "Depan Masjid Besar Cipaganti" },
-          { at: "Jl. Oto Iskandar Dinata", spot: "Depan Pasar Baru Bandung" }
+          { spot: "Masjid Besar Cipaganti", at: "Jl. Cipaganti" },
+          { spot: "Pasar Baru Trade Center", at: "Jl. Oto Iskandar Dinata" }
         ] },
-      { id: "kamis", label: "Kamis", short: "Kam", jam: "09.00 – 12.30",
+      { id: "kamis", label: "Kamis", short: "Kam", jam: "08.30 – 14.00",
         stops: [
-          { at: "Cibaduyut Bandung", spot: "Komplek Singgasana Pradana" },
-          { at: "Sumbersari Indah", spot: "Belakang Yogya Sumbersari Junction" }
+          { spot: "Komplek Singgasana Pradana", at: "Cibaduyut" },
+          { spot: "Yogya Sumbersari", at: "Sumbersari Indah" }
         ] },
-      { id: "jumat", label: "Jumat", short: "Jum", jam: "09.00 – 12.30",
+      { id: "jumat", label: "Jumat", short: "Jum", jam: "08.30 – 14.00",
         stops: [
-          { at: "Jl. Astana Anyar", spot: "Depan Polsek Astana Anyar", jam: "09.00 – 11.30" },
-          { at: "Jl. Cipaganti", spot: "Depan Masjid Besar Cipaganti" }
+          { spot: "Polsek Astana Anyar", at: "Jl. Astana Anyar" },
+          { spot: "Masjid Besar Cipaganti", at: "Jl. Cipaganti" },
+          { unit: "Samsat Nongki", kind: "nongki", spot: "McDonald's Pasir Koja", at: "Pasirkoja", jam: "15.00 – 18.00" }
         ] },
       { id: "sabtu", label: "Sabtu", short: "Sab", jam: "08.30 – 11.00",
         stops: [
-          { at: "Kebon Kalapa Bandung", spot: "ITC Kebon Kalapa" },
-          { at: "Jl. Cicendo", spot: "Depan Honda IBRM" }
+          { spot: "ITC Kebon Kalapa", at: "Kebon Kalapa" },
+          { spot: "Perempatan Jamika", at: "Jamika" }
+        ] },
+      { id: "minggu", label: "Minggu", short: "Min", jam: "08.00 – 11.00",
+        stops: [
+          { unit: "Samsat Minggu", kind: "minggu", spot: "Outlet Pajajaran No. 88", at: "Jl. Pajajaran No. 88" },
+          { unit: "Samsat Minggu", kind: "minggu", spot: "Kantor Kelurahan Isola", at: "Jl. Gegerkalong Girang No. 2" }
         ] }
     ],
     hours: [
-      { d: "Senin – Kamis", t: "09.00 – 12.30 WIB" },
-      { d: "Jumat · Samkel 1", t: "09.00 – 11.30 WIB" },
-      { d: "Jumat · Samkel 2", t: "09.00 – 12.30 WIB" },
-      { d: "Sabtu", t: "08.30 – 11.00 WIB" }
+      { d: "Samling · Senin – Jumat", t: "08.30 – 14.00 WIB" },
+      { d: "Samling · Sabtu", t: "08.30 – 11.00 WIB" },
+      { d: "Nongki · Selasa & Jumat", t: "15.00 – 18.00 WIB" },
+      { d: "Samsat Minggu", t: "08.00 – 11.00 WIB" }
     ]
   },
 
