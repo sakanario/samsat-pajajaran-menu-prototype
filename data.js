@@ -67,11 +67,11 @@ window.SADAYA = {
       { id: "ruang-aplikasi", title: "Ruang Aplikasi", image: "img/tour/ruang-aplikasi.jpg", vaov: 140.8,
         yaw: 18, pitch: 0,
         links: [
-          { to: "lobby", label: "Lobby", yaw: 34, pitch: -4, arriveYaw: -44 }
+          { to: "lobby", label: "Lobby", yaw: 34, pitch: -4, arriveYaw: 140 }
         ] },
       { id: "lobby", title: "Lobby", image: "img/tour/lobby.jpg", vaov: 143.6,
         maxPitch: 58, // bagian atas foto ada celah hitam hasil sambungan
-        yaw: -44, pitch: 0,
+        yaw: 140, pitch: 0,
         links: [
           { to: "ruang-aplikasi", label: "Ruang Aplikasi", yaw: 136, pitch: -5, arriveYaw: 18 }
         ] }
