@@ -1,0 +1,100 @@
+/* SADAYA – Virtual Tour 360° (virtual-tour.html). Warna mengikuti styles.css. */
+:root {
+  --blue: #1a5fc8; --navy: #0a2f6e; --gold: #f7c21a;
+  --font: "Segoe UI", "Poppins", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --glass: rgba(10, 47, 110, .55);
+}
+* { box-sizing: border-box; }
+html, body.tour-body { margin: 0; height: 100%; background: #06204d; color: #fff; font: 16px/1.4 var(--font); overflow: hidden; }
+.tour { position: fixed; inset: 0; overflow: hidden; background: #06204d; }
+.pano { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pano .pnlm-load-box, .pano .pnlm-about-msg, .pano .pnlm-panorama-info { display: none !important; } /* pakai indikator sendiri */
+.pano .pnlm-ui { cursor: grab; }
+
+/* Bar atas: kembali + nama ruangan */
+.tour-top {
+  position: absolute; z-index: 5; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 12px) 14px 26px;
+  background: linear-gradient(180deg, rgba(6, 32, 77, .7), rgba(6, 32, 77, 0));
+  pointer-events: none;
+}
+.tour-top > * { pointer-events: auto; }
+.tour-title { flex: 1; min-width: 0; display: flex; flex-direction: column; text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.tour-title small { font-size: 12px; font-weight: 700; letter-spacing: .4px; color: #ffe27a; text-transform: uppercase; }
+.tour-title strong { font-size: 19px; font-weight: 900; font-style: italic; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tour-360 {
+  flex: none; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 900; color: var(--navy);
+  background: linear-gradient(180deg, #ffe46a, var(--gold)); box-shadow: 0 2px 6px rgba(0, 0, 0, .3);
+}
+
+/* Tombol kaca bulat (kembali, giroskop, layar penuh) */
+.tour-btn {
+  position: relative; flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%;
+  color: #fff; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, .35); box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  transition: transform .12s ease-out, background-color .15s ease;
+}
+.tour-btn svg { width: 22px; height: 22px; }
+.tour-btn:active { transform: scale(.9); }
+.tour-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tour-btn[aria-pressed="true"] { background: var(--gold); color: var(--navy); border-color: #fff3b8; }
+.tour-btn[hidden] { display: none; }
+
+.tour-tools {
+  position: absolute; z-index: 5; right: 14px; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px);
+  display: flex; flex-direction: column; gap: 10px;
+}
+
+.tour-demo {
+  position: absolute; z-index: 5; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 74px); transform: translateX(-50%);
+  margin: 0; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+  color: var(--navy); background: rgba(255, 255, 255, .88); box-shadow: 0 2px 10px rgba(0, 0, 0, .25);
+}
+.tour-demo[hidden] { display: none; }
+
+/* Petunjuk geser */
+.tour-hint {
+  position: absolute; z-index: 4; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 140px); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; white-space: nowrap;
+  font-size: 14px; font-weight: 700; background: var(--glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .3); pointer-events: none; transition: opacity .4s ease, transform .4s ease;
+}
+.tour-hint svg { width: 34px; height: 17px; animation: sway 1.8s ease-in-out infinite; }
+.tour-hint.gone { opacity: 0; transform: translate(-50%, 10px); }
+@keyframes sway { 0%, 100% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
+
+/* Indikator memuat */
+.tour-load {
+  position: absolute; z-index: 6; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: 86%;
+  display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 14px; text-align: center;
+  font-size: 14.5px; font-weight: 700; background: rgba(6, 32, 77, .85); box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+}
+.tour-load[hidden] { display: none; }
+.spin { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); border-top-color: var(--gold); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== Tombol pintu (hotspot Pannellum) ===== */
+.pnlm-hotspot-base.hs { width: 0; height: 0; cursor: pointer; overflow: visible; }
+.door { position: absolute; outline: none; }
+.door-btn, .door-ring { position: absolute; left: -26px; top: -26px; width: 52px; height: 52px; border-radius: 50%; }
+.door-btn {
+  display: grid; place-items: center; color: var(--navy);
+  background: radial-gradient(circle at 50% 30%, #fff 0%, #fff6cf 55%, var(--gold) 100%);
+  border: 3px solid #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .45), 0 0 0 1px rgba(10, 47, 110, .25);
+  transition: transform .15s ease;
+}
+.door-btn svg { width: 26px; height: 26px; }
+.door-ring { border: 3px solid rgba(255, 255, 255, .9); animation: ring 1.8s ease-out infinite; pointer-events: none; }
+@keyframes ring { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+.door-label {
+  position: absolute; left: 50%; top: 34px; transform: translateX(-50%); white-space: nowrap;
+  padding: 4px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; color: #fff;
+  background: rgba(10, 47, 110, .82); border: 1px solid rgba(255, 255, 255, .35); box-shadow: 0 3px 10px rgba(0, 0, 0, .35);
+}
+.door:hover .door-btn, .door:active .door-btn { transform: scale(1.1); }
+.door:focus-visible .door-btn { box-shadow: 0 0 0 4px var(--gold), 0 6px 18px rgba(0, 0, 0, .45); }
+
+@media (prefers-reduced-motion: reduce) {
+  .door-ring, .tour-hint svg, .spin { animation: none; }
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a2f6e">
+<title>Virtual Tour 360° – Samsat Pajajaran – SADAYA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+<link rel="stylesheet" href="tour.css?v=2">
+</head>
+<body class="tour-body">
+<div class="tour" id="tour">
+  <div id="pano" class="pano" aria-label="Foto 360 derajat. Geser untuk melihat sekeliling."></div>
+
+  <div class="tour-top">
+    <a class="tour-btn" href="index.html" aria-label="Kembali ke Beranda" title="Beranda">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <div class="tour-title">
+      <small id="tour-sub"></small>
+      <strong id="tour-name"></strong>
+    </div>
+    <span class="tour-360" aria-hidden="true">360°</span>
+  </div>
+
+  <p class="tour-demo" id="tour-demo" hidden>Contoh — foto ruangan ini menyusul</p>
+
+  <div class="tour-hint" id="tour-hint" aria-hidden="true">
+    <svg viewBox="0 0 48 24"><path d="M10 12h28M10 12l5-5M10 12l5 5M38 12l-5-5M38 12l-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    Geser untuk melihat sekeliling
+  </div>
+
+  <div class="tour-tools">
+    <button class="tour-btn" id="btn-gyro" type="button" aria-pressed="false" aria-label="Gerakkan ponsel untuk melihat" title="Mode gerak ponsel" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 8.5c-1.4 2.2-1.4 4.8 0 7M20.5 8.5c1.4 2.2 1.4 4.8 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.1" fill="currentColor"/></svg>
+    </button>
+    <button class="tour-btn" id="btn-full" type="button" aria-label="Layar penuh" title="Layar penuh" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <div class="tour-load" id="tour-load" role="status"><span class="spin" aria-hidden="true"></span>Memuat foto 360°…</div>
+</div>
+<noscript><p style="padding:24px">Aktifkan JavaScript untuk membuka Virtual Tour.</p></noscript>
+<script src="https://cdn.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script src="data.js?v=15"></script>
+<script src="tour.js?v=3"></script>
+</body>
+</html>

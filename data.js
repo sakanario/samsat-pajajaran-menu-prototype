@@ -50,6 +50,34 @@ window.SADAYA = {
       desc: "Sampaikan pengaduan dan apresiasi Anda." }
   ],
 
+  /* Virtual Tour 360° (virtual-tour.html). Tiap scene = satu foto 360.
+     `image`  = foto panorama. Foto 360 penuh (rasio 2:1) cukup `vaov: 180`; foto yang tidak menangkap
+                langit-langit / lantai penuh isi `vaov` = 360 × tinggi ÷ lebar (mis. 4096×1602 → 140.8).
+     `yaw` / `pitch` = arah pandang awal (derajat; yaw 0 = tengah foto, + ke kanan; pitch + ke atas).
+     `links` = tombol pintu: `to` = id scene tujuan, `yaw`/`pitch` = posisi tombol di foto,
+               `arriveYaw` = arah pandang saat tiba di scene tujuan (opsional).
+     `minPitch` / `maxPitch` = batas pandang bawah / atas (opsional; default = tepi foto).
+     `demo: true` = scene contoh (foto asli menyusul), diberi label di layar. */
+  tour: {
+    heading: "Virtual Tour",
+    sub: "Samsat Pajajaran 360°",
+    desc: "Jelajahi ruangan Samsat Pajajaran dari ponsel Anda.",
+    first: "ruang-aplikasi",
+    scenes: [
+      { id: "ruang-aplikasi", title: "Ruang Aplikasi", image: "img/tour/ruang-aplikasi.jpg", vaov: 140.8,
+        yaw: 18, pitch: 0,
+        links: [
+          { to: "lobby", label: "Lobby", yaw: 34, pitch: -4, arriveYaw: -44 }
+        ] },
+      { id: "lobby", title: "Lobby", image: "img/tour/lobby.jpg", vaov: 143.6,
+        maxPitch: 58, // bagian atas foto ada celah hitam hasil sambungan
+        yaw: -44, pitch: 0,
+        links: [
+          { to: "ruang-aplikasi", label: "Ruang Aplikasi", yaw: 136, pitch: -5, arriveYaw: 18 }
+        ] }
+    ]
+  },
+
   /* Halaman Tanya Jawab – dalam menu "Samsat Bale Asri Pusdai" (FR-3). Boleh pakai **tebal**. */
   faq: {
     heading: "TANYA JAWAB",

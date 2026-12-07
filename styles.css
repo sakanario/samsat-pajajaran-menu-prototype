@@ -166,6 +166,34 @@ a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-ra
   background: linear-gradient(180deg, #ffe46a, var(--gold)); box-shadow: 0 2px 4px rgba(200, 140, 0, .35);
 }
 
+/* Kartu Virtual Tour 360° (beranda, di bawah grid) */
+.tour-card {
+  position: relative; display: flex; align-items: center; gap: 12px; height: 96px; margin-top: 12px; padding: 0 14px 0 16px;
+  overflow: hidden; isolation: isolate; text-decoration: none; color: #fff; border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, .95); box-shadow: var(--card-shadow);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.tc-pano {
+  position: absolute; inset: 0; z-index: -2; background-size: auto 150%; background-position: 0 55%; background-repeat: repeat-x;
+  animation: tc-pan 40s linear infinite; /* 1 putaran = lebar 1 foto (144px × 4096/1602) */
+}
+@keyframes tc-pan { to { background-position: -368.2px 55%; } }
+.tc-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 47, 110, .92) 0%, rgba(13, 63, 148, .7) 48%, rgba(13, 63, 148, .15) 100%); }
+.tc-badge {
+  flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%;
+  font-size: 15px; font-weight: 900; color: var(--navy); letter-spacing: -.3px;
+  background: radial-gradient(circle at 50% 30%, #fff 0%, #fff3c2 50%, var(--gold) 100%);
+  border: 2.5px solid #fff; box-shadow: 0 4px 10px rgba(0, 0, 0, .3);
+}
+.tc-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; text-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
+.tc-txt b { font-size: 19px; font-weight: 900; font-style: italic; letter-spacing: -.3px; line-height: 1.1; }
+.tc-txt small { font-size: 13px; line-height: 1.3; opacity: .95; }
+.tc-go { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .5); }
+.tc-go svg { width: 20px; height: 20px; }
+.tour-card:active { transform: translateY(1px) scale(.98); }
+@media (hover: hover) { .tour-card:hover { transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .tc-pano { animation: none; } }
+
 /* ================= Halaman dalam ================= */
 .content:not(.content-home) { padding-top: 10px; }
 /* Tombol kembali bulat, sebaris dengan judul halaman */

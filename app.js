@@ -250,6 +250,19 @@
     }).join("") + "</nav>";
   }
 
+  /* Kartu Virtual Tour 360° di bawah grid menu (virtual-tour.html) */
+  function tourCard() {
+    var T = D.tour;
+    if (!T || !T.scenes || !T.scenes.length) return "";
+    var img = T.scenes[0].image;
+    return '<a class="tour-card" href="virtual-tour.html">' +
+      '<span class="tc-pano" aria-hidden="true" style="background-image:url(&quot;' + esc(img) + '&quot;)"></span>' +
+      '<span class="tc-shade" aria-hidden="true"></span>' +
+      '<span class="tc-badge" aria-hidden="true">360°</span>' +
+      '<span class="tc-txt"><b>' + esc(T.heading) + '</b><small>' + esc(T.desc || T.sub || "") + "</small></span>" +
+      '<span class="tc-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>';
+  }
+
   /* Tombol kembali: lingkaran kaca "‹" sebaris dengan judul halaman, jadi judul dan jalan pulang terbaca
      sebagai satu kesatuan (tidak ada baris tombol yang melayang sendiri). Tampil 40px, area sentuh 44px. */
   function backBtn(extra) {
@@ -588,7 +601,7 @@
 
   /* ---------- Rakit ---------- */
   var main;
-  if (page === "home") main = brandBlock() + grid();
+  if (page === "home") main = brandBlock() + grid() + tourCard();
   else if (page === "bale-asri") main = faqPage();
   else if (page === "persyaratan" && D.persyaratan) {
     var owner = D.persyaratan.owners[0].id;
